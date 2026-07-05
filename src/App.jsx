@@ -1,19 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform
+} from 'framer-motion';
 import {
   ArrowUpRight,
   BadgeCheck,
   BrainCircuit,
   BriefcaseBusiness,
   Car,
+  ChevronDown,
+  Clock,
   Code2,
   ContactRound,
   GitBranch,
-  Layers3,
+  GraduationCap,
   Mail,
+  MapPin,
   Menu,
   Rocket,
-  Sparkles,
   TerminalSquare,
   WandSparkles,
   X
@@ -56,7 +67,7 @@ const modes = [
   {
     id: 'recruiter',
     label: 'Recruiter',
-    title: 'Why contact Ardjun',
+    title: 'Why contact me',
     detail: 'Stack, education, proof of work, and fast contact routes.',
     icon: BadgeCheck
   }
@@ -69,6 +80,7 @@ const projects = [
     code: 'Markdown-first notes product',
     stack: ['React', 'Next.js style UX', 'Markdown', 'Product design'],
     logo: 'replica',
+    status: 'building',
     description:
       'A clean writing space for connected plain Markdown notes. Built as a product-style web app with an emphasis on clarity, speed, and creator workflow.'
   },
@@ -87,6 +99,7 @@ const projects = [
     code: 'Personal portfolio',
     stack: ['Next.js', 'React', 'Docker', 'Tailwind CSS'],
     logo: 'adt',
+    status: 'building',
     description:
       'The original public portfolio with background, education, skills, shipped work, and contact details for freelance and collaboration opportunities.'
   },
@@ -114,6 +127,214 @@ const education = [
   ['2025', 'Software Developer', 'Buro CITE, civil engineering web applications']
 ];
 
+const quickFacts = [
+  { icon: MapPin, label: 'The Hague, NL', detail: 'Open to remote & hybrid' },
+  { icon: GraduationCap, label: '1st-year BSc AI & Data Science', detail: 'Graduating 2029' },
+  { icon: BriefcaseBusiness, label: 'Open to work', detail: 'Freelance, internships, junior roles' },
+  { icon: Clock, label: 'Replies within 24h', detail: 'Usually much faster' }
+];
+
+const modeSections = {
+  weird: 'home',
+  normal: 'skills',
+  projects: 'projects',
+  recruiter: 'recruiter'
+};
+
+// Shared pointer-driven interactions -----------------------------------
+
+function useTilt(strength = 10) {
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const rotateX = useTransform(py, [0, 1], [strength, -strength]);
+  const rotateY = useTransform(px, [0, 1], [-strength, strength]);
+
+  const handleTiltMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    px.set((event.clientX - rect.left) / rect.width);
+    py.set((event.clientY - rect.top) / rect.height);
+  };
+
+  const resetTilt = () => {
+    px.set(0.5);
+    py.set(0.5);
+  };
+
+  return { rotateX, rotateY, handleTiltMove, resetTilt };
+}
+
+function useMagnetic(strength = 14) {
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 300, damping: 22, mass: 0.4 });
+  const y = useSpring(my, { stiffness: 300, damping: 22, mass: 0.4 });
+
+  const handleMagneticMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    mx.set(((event.clientX - rect.left) / rect.width - 0.5) * strength);
+    my.set(((event.clientY - rect.top) / rect.height - 0.5) * strength);
+  };
+
+  const resetMagnetic = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
+  return { x, y, handleMagneticMove, resetMagnetic };
+}
+
+function Magnetic({ as: Component = motion.a, className, children, strength = 14, ...rest }) {
+  const { x, y, handleMagneticMove, resetMagnetic } = useMagnetic(strength);
+  return (
+    <Component
+      className={className}
+      style={{ x, y }}
+      onMouseMove={handleMagneticMove}
+      onMouseLeave={resetMagnetic}
+      {...rest}
+    >
+      {children}
+    </Component>
+  );
+}
+
+function CursorGlow() {
+  const mx = useMotionValue(-400);
+  const my = useMotionValue(-400);
+  const x = useSpring(mx, { stiffness: 220, damping: 32, mass: 0.5 });
+  const y = useSpring(my, { stiffness: 220, damping: 32, mass: 0.5 });
+
+  useEffect(() => {
+    const canHover = window.matchMedia('(pointer: fine)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!canHover || reduceMotion) return undefined;
+
+    const handleMove = (event) => {
+      mx.set(event.clientX);
+      my.set(event.clientY);
+    };
+    window.addEventListener('mousemove', handleMove);
+    return () => window.removeEventListener('mousemove', handleMove);
+  }, [mx, my]);
+
+  return <motion.div className="cursor-glow" style={{ x, y }} aria-hidden="true" />;
+}
+
+function AnimatedNumber({ value }) {
+  const match = /^(\d+)(.*)$/.exec(value);
+  const target = match ? Number(match[1]) : 0;
+  const suffix = match ? match[2] : '';
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-40px' });
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return undefined;
+    const controls = animate(0, target, {
+      duration: 1.1,
+      ease: 'easeOut',
+      onUpdate: (latest) => setDisplay(Math.round(latest))
+    });
+    return () => controls.stop();
+  }, [inView, target]);
+
+  return (
+    <strong ref={ref}>
+      {display}
+      {suffix}
+    </strong>
+  );
+}
+
+const GLITCH_CHARS = '!<>-_\\/[]{}=+*^?#$%&~';
+
+function useScrambleText(text, { duration = 1300, trigger = 0 } = {}) {
+  const [output, setOutput] = useState(text);
+  const frameRef = useRef(0);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setOutput(text);
+      return undefined;
+    }
+
+    const chars = text.split('');
+    const startTime = performance.now();
+
+    const tick = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const revealCount = Math.floor(progress * chars.length);
+
+      const next = chars
+        .map((char, index) => {
+          if (char === ' ' || char === '-') return char;
+          if (index < revealCount) return char;
+          return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+        })
+        .join('');
+
+      setOutput(next);
+
+      if (progress < 1) {
+        frameRef.current = requestAnimationFrame(tick);
+      } else {
+        setOutput(text);
+      }
+    };
+
+    frameRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, duration, trigger]);
+
+  return output;
+}
+
+function GlitchName({ text }) {
+  const [trigger, setTrigger] = useState(0);
+  const [isGlitching, setIsGlitching] = useState(false);
+  const scrambled = useScrambleText(text, { duration: 1300, trigger });
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return undefined;
+
+    let timeoutId;
+    let flickerId;
+    const scheduleGlitch = () => {
+      timeoutId = setTimeout(() => {
+        setIsGlitching(true);
+        flickerId = setTimeout(() => setIsGlitching(false), 380);
+        scheduleGlitch();
+      }, 4500 + Math.random() * 4000);
+    };
+    scheduleGlitch();
+
+    return () => {
+      clearTimeout(timeoutId);
+      clearTimeout(flickerId);
+    };
+  }, []);
+
+  return (
+    <h2 className="glitch-name" aria-label={text}>
+      <span
+        className={`glitch-text${isGlitching ? ' glitching' : ''}`}
+        data-text={text}
+        aria-hidden="true"
+        onMouseEnter={() => {
+          setTrigger((value) => value + 1);
+          setIsGlitching(true);
+        }}
+        onMouseLeave={() => setIsGlitching(false)}
+      >
+        {scrambled}
+      </span>
+    </h2>
+  );
+}
+
 function LogoMark({ type }) {
   if (type === 'btm') {
     return (
@@ -126,9 +347,8 @@ function LogoMark({ type }) {
 
   if (type === 'replica') {
     return (
-      <div className="logo logo-replica" aria-label="Custom ReplicaMD inspired logo">
-        <Layers3 size={25} />
-        <span>RMD</span>
+      <div className="logo logo-replica">
+        <img src="/logos/replicamd-logo.svg" alt="ReplicaMD logo" loading="lazy" />
       </div>
     );
   }
@@ -144,8 +364,7 @@ function LogoMark({ type }) {
 
   return (
     <div className="logo logo-adt">
-      <Sparkles size={24} />
-      <span>ADT</span>
+      <img src="/logos/ardjun6-icon.svg" alt="Ardjun6.nl logo" loading="lazy" />
     </div>
   );
 }
@@ -181,6 +400,17 @@ function Shell({ mode, setMode }) {
         })}
       </nav>
 
+      <Magnetic
+        as={motion.a}
+        href={`mailto:${profile.email}`}
+        className="topbar-contact"
+        aria-label="Email Ardjun"
+        strength={10}
+      >
+        <Mail size={17} aria-hidden="true" />
+        <span>Contact</span>
+      </Magnetic>
+
       <button className="menu-button" onClick={() => setDrawer(true)} aria-label="Open menu">
         <Menu size={21} />
       </button>
@@ -212,6 +442,10 @@ function Shell({ mode, setMode }) {
                   {item.label}
                 </button>
               ))}
+              <a href={`mailto:${profile.email}`} className="drawer-link drawer-contact">
+                <Mail size={17} aria-hidden="true" />
+                Email {profile.email}
+              </a>
             </motion.aside>
           </motion.div>
         )}
@@ -220,69 +454,91 @@ function Shell({ mode, setMode }) {
   );
 }
 
-function LaunchMenu({ mode, setMode }) {
-  const [weirdBurst, setWeirdBurst] = useState(0);
-  const burstParticles = useMemo(() => Array.from({ length: 34 }, (_, index) => index), []);
+function SelectionCard({ item, index, isActive, onSelect }) {
+  const Icon = item.icon;
+  const [burst, setBurst] = useState(0);
+  const burstParticles = useMemo(() => Array.from({ length: 34 }, (_, i) => i), []);
+  const { rotateX, rotateY, handleTiltMove, resetTilt } = useTilt(9);
 
   return (
-    <section className="launch" aria-label="Portfolio selection menu">
+    <motion.button
+      className={`selection-card ${isActive ? 'selected' : ''}`}
+      onClick={onSelect}
+      onMouseEnter={() => {
+        if (item.id === 'weird') {
+          setBurst((value) => value + 1);
+        }
+      }}
+      onMouseMove={handleTiltMove}
+      onMouseLeave={resetTilt}
+      style={{ rotateX, rotateY, transformPerspective: 800 }}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ type: 'spring', stiffness: 220, damping: 24, delay: index * 0.04 }}
+      whileHover={{ y: -10, scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
+    >
+      <span className="selection-index">0{index + 1}</span>
+      {item.id === 'weird' && (
+        <span className="burst-field" aria-hidden="true">
+          <AnimatePresence>
+            {burstParticles.map((particle) => (
+              <motion.i
+                key={`${burst}-${particle}`}
+                className={particle % 4 === 0 ? 'burst-particle hot' : 'burst-particle'}
+                initial={{ x: 0, y: 0, opacity: 0, scale: 0.3 }}
+                animate={{
+                  x: Math.cos((particle / burstParticles.length) * Math.PI * 2) * (70 + (particle % 8) * 12),
+                  y: Math.sin((particle / burstParticles.length) * Math.PI * 2) * (54 + (particle % 7) * 10),
+                  opacity: [0, 1, 0],
+                  scale: [0.4, particle % 4 === 0 ? 1.35 : 1, 0.2],
+                  rotate: particle * 19
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.85, ease: 'easeOut' }}
+              />
+            ))}
+          </AnimatePresence>
+        </span>
+      )}
+      <Icon size={30} />
+      <strong>{item.label}</strong>
+      <small>{item.detail}</small>
+    </motion.button>
+  );
+}
+
+function LaunchMenu({ mode, setMode }) {
+  return (
+    <section className="launch" id="home" aria-label="Portfolio selection menu">
       <div className="launch-copy">
         <p className="eyebrow">Selection menu</p>
         <ParticleHeadline />
         <p>
-          Pick a path into Ardjun Debi-Tewarie's work. Every route is interactive, but each one is tuned for a different kind of visitor.
+          Pick a path into my work. Every route is interactive, but each one is tuned for a different kind of visitor.
         </p>
       </div>
       <div className="selection-grid">
-        {modes.map((item, index) => {
-          const Icon = item.icon;
-          return (
-            <motion.button
-              key={item.id}
-              className={`selection-card ${mode === item.id ? 'selected' : ''}`}
-              onClick={() => setMode(item.id)}
-              onMouseEnter={() => {
-                if (item.id === 'weird') {
-                  setWeirdBurst((value) => value + 1);
-                }
-              }}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ type: 'spring', stiffness: 220, damping: 24, delay: index * 0.04 }}
-              whileHover={{ y: -10, rotate: index % 2 ? 1.5 : -1.5, scale: 1.02 }}
-              whileTap={{ scale: 0.97, rotate: 0 }}
-            >
-              <span className="selection-index">0{index + 1}</span>
-              {item.id === 'weird' && (
-                <span className="burst-field" aria-hidden="true">
-                  <AnimatePresence>
-                    {burstParticles.map((particle) => (
-                      <motion.i
-                        key={`${weirdBurst}-${particle}`}
-                        className={particle % 4 === 0 ? 'burst-particle hot' : 'burst-particle'}
-                        initial={{ x: 0, y: 0, opacity: 0, scale: 0.3 }}
-                        animate={{
-                          x: Math.cos((particle / burstParticles.length) * Math.PI * 2) * (70 + (particle % 8) * 12),
-                          y: Math.sin((particle / burstParticles.length) * Math.PI * 2) * (54 + (particle % 7) * 10),
-                          opacity: [0, 1, 0],
-                          scale: [0.4, particle % 4 === 0 ? 1.35 : 1, 0.2],
-                          rotate: particle * 19
-                        }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.85, ease: 'easeOut' }}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </span>
-              )}
-              <Icon size={30} />
-              <strong>{item.label}</strong>
-              <small>{item.detail}</small>
-            </motion.button>
-          );
-        })}
+        {modes.map((item, index) => (
+          <SelectionCard
+            key={item.id}
+            item={item}
+            index={index}
+            isActive={mode === item.id}
+            onSelect={() => setMode(item.id)}
+          />
+        ))}
       </div>
+      <motion.button
+        className="scroll-cue"
+        onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        animate={{ y: [0, 10, 0] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        aria-label="Scroll to explore"
+      >
+        <ChevronDown size={22} />
+      </motion.button>
     </section>
   );
 }
@@ -300,7 +556,7 @@ function ParticleHeadline() {
     const config = {
       particleSize: 2.8,
       particleGap: 4,
-      radius: 150,
+      radius: 95,
       strength: 6.5,
       friction: 0.76,
       ease: 0.055,
@@ -395,22 +651,10 @@ function ParticleHeadline() {
     };
   }, []);
 
-  const explode = () => {
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    for (const particle of particlesRef.current) {
-      const dx = particle.x - cx;
-      const dy = particle.y - cy;
-      const distance = Math.hypot(dx, dy) || 1;
-      const power = 10 + Math.random() * 16;
-      particle.vx += (dx / distance) * power;
-      particle.vy += (dy / distance) * power;
-    }
-  };
-
   const updateMouse = (event) => {
+    // Coordinates are measured against the canvas itself (not the whole
+    // heading), so the particles only react once the cursor is actually
+    // over the "weird" glyphs rather than as soon as it enters the heading.
     const rect = event.currentTarget.getBoundingClientRect();
     mouseRef.current = {
       x: event.clientX - rect.left,
@@ -420,27 +664,31 @@ function ParticleHeadline() {
   };
 
   return (
-    <h1
-      className="particle-headline"
-      aria-label="Stay weird"
-      onMouseEnter={explode}
-      onMouseMove={updateMouse}
-      onMouseLeave={() => {
-        mouseRef.current.active = false;
-      }}
-    >
+    <h1 className="particle-headline" aria-label="Stay weird">
       <span className="solid-stay" aria-hidden="true">stay</span>
-      <canvas ref={canvasRef} aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        onMouseMove={updateMouse}
+        onMouseLeave={() => {
+          mouseRef.current.active = false;
+        }}
+      />
     </h1>
   );
 }
 
 function Hero({ mode }) {
+  const heroRef = useRef(null);
   const scene = useMemo(() => Array.from({ length: 18 }, (_, index) => index), []);
   const particles = useMemo(() => Array.from({ length: 76 }, (_, index) => index), []);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start end', 'end start'] });
+  const kineticY = useTransform(scrollYProgress, [0, 1], [-46, 46]);
+  const sparkY = useTransform(scrollYProgress, [0, 1], [60, -60]);
+
   return (
-    <section className={`hero hero-${mode}`}>
-      <div className="kinetic-field" aria-hidden="true">
+    <section ref={heroRef} id="about" className={`hero hero-${mode}`}>
+      <motion.div className="kinetic-field" style={{ y: kineticY }} aria-hidden="true">
         {scene.map((item) => (
           <motion.span
             key={item}
@@ -449,9 +697,9 @@ function Hero({ mode }) {
             style={{ '--x': `${(item * 13) % 96}%`, '--y': `${(item * 29) % 88}%` }}
           />
         ))}
-      </div>
+      </motion.div>
       {mode === 'weird' && (
-        <div className="particle-field" aria-hidden="true">
+        <motion.div className="particle-field" style={{ y: sparkY }} aria-hidden="true">
           {particles.map((item) => (
             <motion.span
               key={item}
@@ -476,44 +724,131 @@ function Hero({ mode }) {
               }}
             />
           ))}
-        </div>
+        </motion.div>
       )}
       <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
         <p className="eyebrow">{profile.location}</p>
-        <h2>{profile.name}</h2>
+        <GlitchName text={profile.name} />
         <p className="role">{profile.role}</p>
         <p>{profile.summary}</p>
+        <div className="quick-facts" aria-label="Quick facts">
+          {quickFacts.map((fact) => {
+            const Icon = fact.icon;
+            return (
+              <div className="quick-fact" key={fact.label}>
+                <Icon size={16} aria-hidden="true" />
+                <div>
+                  <strong>{fact.label}</strong>
+                  <small>{fact.detail}</small>
+                </div>
+              </div>
+            );
+          })}
+        </div>
         <div className="hero-actions">
-          <a href={`mailto:${profile.email}`} className="primary-action">
+          <Magnetic as={motion.a} href={`mailto:${profile.email}`} className="primary-action" strength={12}>
             <Mail size={18} />
             Contact me
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="secondary-action">
+          </Magnetic>
+          <Magnetic
+            as={motion.a}
+            href={profile.github}
+            target="_blank"
+            rel="noreferrer"
+            className="secondary-action"
+            strength={12}
+          >
             <GitBranch size={18} />
             GitHub
-          </a>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="secondary-action">
+          </Magnetic>
+          <Magnetic
+            as={motion.a}
+            href={profile.linkedin}
+            target="_blank"
+            rel="noreferrer"
+            className="secondary-action"
+            strength={12}
+          >
             <ContactRound size={18} />
             LinkedIn
-          </a>
+          </Magnetic>
         </div>
       </motion.div>
-      <motion.div className="signal-panel" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}>
-        <div className="orbital" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <p className="eyebrow">Recruiter signal</p>
-        <strong>React, Next.js, Python, PHP, Docker, AI tooling</strong>
-        <small>Available for freelance work, collaborations, internships, and junior developer opportunities.</small>
-      </motion.div>
+      <StatusPanel />
     </section>
+  );
+}
+
+const statusStats = [
+  { value: '24+', label: 'Public repos' },
+  { value: '4', label: 'Shipped products' },
+  { value: '5', label: 'Core languages' }
+];
+
+const statusTaglines = [
+  'React, Next.js, Python, PHP, Docker',
+  'Training models with PyTorch & scikit-learn',
+  'Shipping fast, useful software',
+  'Open for freelance, internships, and collabs'
+];
+
+function StatusPanel() {
+  const [tagIndex, setTagIndex] = useState(0);
+  const { rotateX, rotateY, handleTiltMove, resetTilt } = useTilt(5);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTagIndex((value) => (value + 1) % statusTaglines.length);
+    }, 2800);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <motion.div
+      className="signal-panel"
+      style={{ rotateX, rotateY, transformPerspective: 1000 }}
+      onMouseMove={handleTiltMove}
+      onMouseLeave={resetTilt}
+      initial={{ opacity: 0, scale: 0.94 }}
+      animate={{ opacity: 1, scale: 1 }}
+    >
+      <div className="orbital" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className="signal-status">
+        <span className="live-dot" aria-hidden="true" />
+        <small>Available now</small>
+      </div>
+      <div className="signal-stats">
+        {statusStats.map((stat) => (
+          <div key={stat.label}>
+            <AnimatedNumber value={stat.value} />
+            <small>{stat.label}</small>
+          </div>
+        ))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={tagIndex}
+          className="signal-tagline"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.4 }}
+        >
+          {statusTaglines[tagIndex]}
+        </motion.p>
+      </AnimatePresence>
+    </motion.div>
   );
 }
 
 function Projects() {
   const [active, setActive] = useState(0);
+  const { rotateX, rotateY, handleTiltMove, resetTilt } = useTilt(6);
+
   return (
     <section className="section" id="projects">
       <div className="section-heading">
@@ -523,23 +858,44 @@ function Projects() {
       <div className="project-stage">
         <div className="project-list">
           {projects.map((project, index) => (
-            <button key={project.name} className={active === index ? 'active' : ''} onClick={() => setActive(index)}>
+            <motion.button
+              key={project.name}
+              className={active === index ? 'active' : ''}
+              onClick={() => setActive(index)}
+              whileHover={{ x: 4 }}
+              whileTap={{ scale: 0.98 }}
+            >
               <LogoMark type={project.logo} />
               <span>
                 <strong>{project.name}</strong>
                 <small>{project.code}</small>
               </span>
-            </button>
+              {project.status === 'building' && (
+                <span className="building-chip" aria-label="Currently building">
+                  <span className="live-dot" aria-hidden="true" />
+                  Building
+                </span>
+              )}
+            </motion.button>
           ))}
         </div>
         <AnimatePresence mode="wait">
           <motion.article
             key={projects[active].name}
             className="project-detail"
+            style={{ rotateX, rotateY, transformPerspective: 1200 }}
+            onMouseMove={handleTiltMove}
+            onMouseLeave={resetTilt}
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24 }}
           >
+            {projects[active].status === 'building' && (
+              <span className="building-flag">
+                <span className="live-dot" aria-hidden="true" />
+                Currently building this
+              </span>
+            )}
             <LogoMark type={projects[active].logo} />
             <h3>{projects[active].name}</h3>
             <p>{projects[active].description}</p>
@@ -548,9 +904,16 @@ function Projects() {
                 <span key={item}>{item}</span>
               ))}
             </div>
-            <a href={projects[active].url} target="_blank" rel="noreferrer" className="text-link">
+            <Magnetic
+              as={motion.a}
+              href={projects[active].url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-link"
+              strength={10}
+            >
               Open project <ArrowUpRight size={17} />
-            </a>
+            </Magnetic>
           </motion.article>
         </AnimatePresence>
       </div>
@@ -558,35 +921,60 @@ function Projects() {
   );
 }
 
+function SkillCard({ group, items }) {
+  const { rotateX, rotateY, handleTiltMove, resetTilt } = useTilt(8);
+  return (
+    <motion.article
+      className="skill-card"
+      style={{ rotateX, rotateY, transformPerspective: 900 }}
+      onMouseMove={handleTiltMove}
+      onMouseLeave={resetTilt}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      whileHover={{ y: -7 }}
+      whileTap={{ scale: 0.98 }}
+    >
+      <div className="skill-icon">{group === 'Data & AI' ? <BrainCircuit /> : group === 'Workflow' ? <TerminalSquare /> : <Code2 />}</div>
+      <h3>{group}</h3>
+      <div className="chips">
+        {items.map((item) => (
+          <span key={item}>{item}</span>
+        ))}
+      </div>
+    </motion.article>
+  );
+}
+
 function SkillMatrix() {
   return (
-    <section className="section compact">
+    <section className="section compact" id="skills">
       <div className="section-heading">
         <p className="eyebrow">Code and framework stack</p>
         <h2>What recruiters can scan fast</h2>
       </div>
       <div className="skill-grid">
         {skills.map(([group, ...items]) => (
-          <motion.article
-            key={group}
-            className="skill-card"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            whileHover={{ y: -7, rotateX: 4, rotateY: -4 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <div className="skill-icon">{group === 'Data & AI' ? <BrainCircuit /> : group === 'Workflow' ? <TerminalSquare /> : <Code2 />}</div>
-            <h3>{group}</h3>
-            <div className="chips">
-              {items.map((item) => (
-                <span key={item}>{item}</span>
-              ))}
-            </div>
-          </motion.article>
+          <SkillCard key={group} group={group} items={items} />
         ))}
       </div>
     </section>
+  );
+}
+
+function TimelineItem({ period, title, place, index }) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ delay: index * 0.08 }}
+      whileHover={{ y: -6 }}
+    >
+      <span>{period}</span>
+      <h3>{title}</h3>
+      <p>{place}</p>
+    </motion.article>
   );
 }
 
@@ -598,12 +986,8 @@ function Timeline() {
         <h2>Education and experience</h2>
       </div>
       <div className="timeline">
-        {education.map(([period, title, place]) => (
-          <article key={title}>
-            <span>{period}</span>
-            <h3>{title}</h3>
-            <p>{place}</p>
-          </article>
+        {education.map(([period, title, place], index) => (
+          <TimelineItem key={title} period={period} title={title} place={place} index={index} />
         ))}
       </div>
     </section>
@@ -612,33 +996,39 @@ function Timeline() {
 
 function RecruiterPanel() {
   return (
-    <section className="recruiter">
+    <motion.section
+      className="recruiter"
+      id="recruiter"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+    >
       <div>
         <p className="eyebrow">Recruiter contact card</p>
         <h2>Bring me in for web apps, AI/data projects, and fast product builds.</h2>
         <p>
-          Ardjun combines a media development background with current Applied Data Science & AI study. The public portfolio and GitHub show React, Next.js, Python, PHP, Docker, Tailwind, WordPress, and data science tooling.
+          I combine a media development background with current Applied Data Science & AI study. My public portfolio and GitHub show React, Next.js, Python, PHP, Docker, Tailwind, WordPress, and data science tooling.
         </p>
       </div>
       <div className="contact-grid">
-        <a href={`mailto:${profile.email}`}>
+        <Magnetic as={motion.a} href={`mailto:${profile.email}`} strength={10}>
           <Mail size={19} />
           {profile.email}
-        </a>
-        <a href={profile.github} target="_blank" rel="noreferrer">
+        </Magnetic>
+        <Magnetic as={motion.a} href={profile.github} target="_blank" rel="noreferrer" strength={10}>
           <GitBranch size={19} />
           github.com/Ardjun6
-        </a>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer">
+        </Magnetic>
+        <Magnetic as={motion.a} href={profile.linkedin} target="_blank" rel="noreferrer" strength={10}>
           <ContactRound size={19} />
           LinkedIn profile
-        </a>
-        <a href={profile.site} target="_blank" rel="noreferrer">
+        </Magnetic>
+        <Magnetic as={motion.a} href={profile.site} target="_blank" rel="noreferrer" strength={10}>
           <ArrowUpRight size={19} />
           ardjun6.nl
-        </a>
+        </Magnetic>
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -658,12 +1048,21 @@ export default function App() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 130, damping: 28, mass: 0.25 });
 
+  const goToMode = (id) => {
+    setMode(id);
+    const targetId = modeSections[id] ?? 'home';
+    requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   return (
     <div className={`app mode-${mode}`}>
+      <CursorGlow />
       <motion.div className="scroll-progress" style={{ scaleX }} />
-      <Shell mode={mode} setMode={setMode} />
+      <Shell mode={mode} setMode={goToMode} />
       <main>
-        <LaunchMenu mode={mode} setMode={setMode} />
+        <LaunchMenu mode={mode} setMode={goToMode} />
         <ModeRibbon mode={mode} />
         <Hero mode={mode} />
         <Projects />
