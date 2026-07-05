@@ -21,10 +21,13 @@ import {
   Download,
   GitBranch,
   GraduationCap,
+  Globe2,
+  Lightbulb,
   Mail,
   MapPin,
   Menu,
-  Rocket,
+  Monitor,
+  Palette,
   TerminalSquare,
   WandSparkles,
   X
@@ -35,14 +38,11 @@ const profile = {
   location: 'The Hague, Netherlands',
   role: 'Applied Data Science & Artificial Intelligence student',
   email: 'ardjundebitewarie@outlook.com',
-  phone: '+31 6 14542308',
-  github: 'https://github.com/Ardjun6',
   linkedin: 'https://www.linkedin.com/in/ardjun-debi-tewarie-05340b2a9/',
-  site: 'https://ardjun6.nl',
   cv: '/downloads/Ardjun-Debi-Tewarie-CV.pdf',
   headshot: '/images/ardjun-headshot.png',
   summary:
-    'I currently study Applied Data Science & Artificial Intelligence at Haagse Hogeschool. My Software Development background still matters: I like to understand the demands first, then translate the wishes into practical, useful fixes.'
+    'I study Applied Data Science & Artificial Intelligence at Haagse Hogeschool and bring MBO Software Development training from Grafisch Lyceum Rotterdam into every project. I am strongest where ideas need structure: first I map the demands, then I turn the wishes into a useful website, prototype, or prediction AI direction.'
 };
 
 const modes = [
@@ -50,30 +50,46 @@ const modes = [
     id: 'weird',
     label: 'Weird',
     title: 'Stay weird',
-    detail: 'An exotic kinetic interface for people who like unusual portfolios.',
+    detail: 'Personality, curiosity, and unusual thinking.',
     icon: WandSparkles
   },
   {
-    id: 'normal',
-    label: 'Normal',
-    title: 'Clean profile scan',
-    detail: 'Straight to study, skills, projects, links, and contact.',
-    icon: BriefcaseBusiness
+    id: 'new',
+    label: 'New ideas',
+    title: 'Create something new',
+    detail: 'Turn a loose idea into a clear plan, prototype, or MVP.',
+    icon: Lightbulb
   },
   {
-    id: 'projects',
-    label: 'Projects',
-    title: 'Selected work',
-    detail: 'ReplicaMD, btm.carcrew.eu, Ardjun6.nl, and GitHub work.',
-    icon: Rocket
+    id: 'web',
+    label: 'Websites',
+    title: 'Build a website',
+    detail: 'Responsive sites, product pages, dashboards, and communities.',
+    icon: Globe2
   },
   {
-    id: 'recruiter',
-    label: 'Profile',
-    title: 'Why contact me',
-    detail: 'Study direction, proof of work, and fast contact routes.',
-    icon: BadgeCheck
+    id: 'ai',
+    label: 'Prediction AI',
+    title: 'Create prediction AI',
+    detail: 'Frame the data question and build toward a useful model.',
+    icon: BrainCircuit
   }
+];
+
+const themeOptions = [
+  { id: 'system', label: 'System', scheme: 'system', preview: ['#f7f7f5', '#5b6cff', '#1c1b1a'] },
+  { id: 'light', label: 'Light', scheme: 'light', preview: ['#f7f7f5', '#5b6cff', '#ffffff'] },
+  { id: 'dark', label: 'Dark', scheme: 'dark', preview: ['#1c1b1a', '#7c8cff', '#242322'] },
+  { id: 'paper', label: 'Paper', scheme: 'light', preview: ['#ffffff', '#2563eb', '#f6f8fa'] },
+  { id: 'slate', label: 'Slate', scheme: 'dark', preview: ['#101418', '#7dd3fc', '#171d23'] },
+  { id: 'midnight', label: 'Midnight', scheme: 'dark', preview: ['#000000', '#a78bfa', '#0c0c10'] },
+  { id: 'ocean', label: 'Ocean', scheme: 'dark', preview: ['#0e1726', '#2bb8c9', '#152135'] },
+  { id: 'solar', label: 'Solar', scheme: 'dark', preview: ['#1a1308', '#d97706', '#241a0d'] },
+  { id: 'amber', label: 'Amber', scheme: 'light', preview: ['#fdf6ee', '#ea7317', '#fffaf3'] },
+  { id: 'forest', label: 'Forest', scheme: 'light', preview: ['#f0f5ee', '#2f9e57', '#fbfdf9'] },
+  { id: 'rose', label: 'Rose', scheme: 'light', preview: ['#fff7f8', '#e2557e', '#ffffff'] },
+  { id: 'mint', label: 'Mint', scheme: 'light', preview: ['#f2fbf7', '#0f9f7a', '#fcfffd'] },
+  { id: 'grape', label: 'Grape', scheme: 'dark', preview: ['#181322', '#a06bff', '#221a30'] }
 ];
 
 const projects = [
@@ -88,8 +104,8 @@ const projects = [
       'A clean writing space for connected plain Markdown notes. Built as a product-style web app with an emphasis on clarity, speed, and creator workflow.'
   },
   {
-    name: 'btm.carcrew.eu',
-    url: 'https://btmcarcrew.eu',
+    name: 'BTM.CarCrew',
+    url: 'https://www.btmcarcrew.eu/',
     code: 'Car community platform',
     stack: ['Next.js', 'React', 'Tailwind CSS', 'Community UX'],
     logo: 'btm',
@@ -131,17 +147,23 @@ const education = [
 ];
 
 const quickFacts = [
-  { icon: MapPin, label: 'The Hague, NL', detail: 'Open to remote and hybrid' },
   { icon: GraduationCap, label: 'Haagse Hogeschool', detail: 'Applied Data Science & AI' },
   { icon: BriefcaseBusiness, label: 'Requirements first', detail: 'Demands before wishes' },
-  { icon: Clock, label: 'Software background', detail: 'Grafisch Lyceum Rotterdam' }
+  { icon: Globe2, label: 'Web + AI bridge', detail: 'From website to prediction model' },
+  { icon: Mail, label: 'Contact', detail: 'Mail or LinkedIn' }
+];
+
+const recruiterSignals = [
+  ['Demand-first thinking', 'I separate what must work from what would be nice, so projects start with the right problem.'],
+  ['Builder mindset', 'I can move from idea to interface with React, Next.js, PHP, WordPress, Docker, and Git.'],
+  ['Data and AI direction', 'I am training toward Python, analysis, and prediction work that turns data into decisions.']
 ];
 
 const modeSections = {
   weird: 'home',
-  normal: 'skills',
-  projects: 'projects',
-  recruiter: 'recruiter'
+  new: 'recruiter',
+  web: 'projects',
+  ai: 'skills'
 };
 
 // Shared pointer-driven interactions -----------------------------------
@@ -371,7 +393,86 @@ function LogoMark({ type }) {
   );
 }
 
-function Shell({ mode, setMode }) {
+function ThemePreview({ colors }) {
+  return (
+    <span className="theme-preview" style={{ '--preview-bg': colors[0], '--preview-accent': colors[1], '--preview-card': colors[2] }}>
+      <i />
+      <i />
+      <i />
+      <b />
+      <b />
+      <strong />
+    </span>
+  );
+}
+
+function ThemePicker({ theme, setTheme }) {
+  const [open, setOpen] = useState(false);
+  const selected = themeOptions.find((item) => item.id === theme) ?? themeOptions.find((item) => item.id === 'forest');
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => {
+      if (!event.target.closest('.theme-picker')) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+
+  return (
+    <div className="theme-picker">
+      <button className="theme-trigger" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label="Choose theme">
+        <Palette size={17} />
+        <span>{selected?.label ?? 'Theme'}</span>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="theme-popover"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+          >
+            <div className="theme-popover-head">
+              <strong>Theme</strong>
+              <button
+                className={theme === 'system' ? 'active' : ''}
+                onClick={() => {
+                  setTheme('system');
+                  setOpen(false);
+                }}
+              >
+                <Monitor size={15} />
+                System
+              </button>
+            </div>
+            <div className="theme-grid">
+              {themeOptions.filter((item) => item.id !== 'system').map((item) => (
+                <button
+                  key={item.id}
+                  className={theme === item.id ? 'selected' : ''}
+                  onClick={() => {
+                    setTheme(item.id);
+                    setOpen(false);
+                  }}
+                >
+                  <ThemePreview colors={item.preview} />
+                  <span>{item.label}</span>
+                  {theme === item.id && <BadgeCheck size={17} className="theme-check" />}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Shell({ mode, setMode, theme, setTheme }) {
   const [drawer, setDrawer] = useState(false);
   const selected = modes.find((item) => item.id === mode) ?? modes[0];
 
@@ -401,6 +502,8 @@ function Shell({ mode, setMode }) {
           );
         })}
       </nav>
+
+      <ThemePicker theme={theme} setTheme={setTheme} />
 
       <Magnetic
         as={motion.a}
@@ -444,9 +547,27 @@ function Shell({ mode, setMode }) {
                   {item.label}
                 </button>
               ))}
+              <div className="drawer-theme">
+                <p className="eyebrow">Theme</p>
+                <div className="drawer-theme-grid">
+                  {themeOptions.map((item) => (
+                    <button
+                      key={item.id}
+                      className={theme === item.id ? 'active' : ''}
+                      onClick={() => setTheme(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <a href={`mailto:${profile.email}`} className="drawer-link drawer-contact">
                 <Mail size={17} aria-hidden="true" />
                 Email {profile.email}
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="drawer-link">
+                <ContactRound size={17} aria-hidden="true" />
+                LinkedIn profile
               </a>
             </motion.aside>
           </motion.div>
@@ -474,7 +595,7 @@ function SelectionCard({ item, index, isActive, onSelect }) {
       onMouseMove={handleTiltMove}
       onMouseLeave={resetTilt}
       style={{ rotateX, rotateY, transformPerspective: 800 }}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 1, y: 0 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ type: 'spring', stiffness: 220, damping: 24, delay: index * 0.04 }}
@@ -758,28 +879,7 @@ function Hero({ mode }) {
         <div className="hero-actions">
           <Magnetic as={motion.a} href={`mailto:${profile.email}`} className="primary-action" strength={12}>
             <Mail size={18} />
-            Contact me
-          </Magnetic>
-          <Magnetic
-            as={motion.a}
-            href={profile.cv}
-            download
-            className="secondary-action"
-            strength={12}
-          >
-            <Download size={18} />
-            Download CV
-          </Magnetic>
-          <Magnetic
-            as={motion.a}
-            href={profile.github}
-            target="_blank"
-            rel="noreferrer"
-            className="secondary-action"
-            strength={12}
-          >
-            <GitBranch size={18} />
-            GitHub
+            Email me
           </Magnetic>
           <Magnetic
             as={motion.a}
@@ -791,6 +891,16 @@ function Hero({ mode }) {
           >
             <ContactRound size={18} />
             LinkedIn
+          </Magnetic>
+          <Magnetic
+            as={motion.a}
+            href={profile.cv}
+            download
+            className="secondary-action"
+            strength={12}
+          >
+            <Download size={18} />
+            Download CV
           </Magnetic>
         </div>
       </motion.div>
@@ -967,7 +1077,7 @@ function SkillMatrix() {
   return (
     <section className="section compact" id="skills">
       <div className="section-heading">
-        <h2>Data, AI and development stack</h2>
+        <h2>Code and frameworks stack</h2>
       </div>
       <div className="skill-grid">
         {skills.map(([group, ...items]) => (
@@ -1021,25 +1131,26 @@ function RecruiterPanel() {
       <div>
         <h2>Bring me in for data questions, AI projects, and practical product thinking.</h2>
         <p>
-          I currently study Applied Data Science & Artificial Intelligence at Haagse Hogeschool. My Software Development background gives me a practical base, but my current focus is asking the right questions, understanding the demands, and then turning wishes into clear, useful solutions.
+          I currently study Applied Data Science & Artificial Intelligence at Haagse Hogeschool. My MBO Software Development training gives me a practical base, but my current focus is asking the right questions, understanding the demands, and then turning wishes into clear, useful solutions.
         </p>
+        <div className="recruiter-signals">
+          {recruiterSignals.map(([title, detail]) => (
+            <article key={title}>
+              <BadgeCheck size={18} />
+              <strong>{title}</strong>
+              <span>{detail}</span>
+            </article>
+          ))}
+        </div>
       </div>
       <div className="contact-grid">
         <Magnetic as={motion.a} href={`mailto:${profile.email}`} strength={10}>
           <Mail size={19} />
           {profile.email}
         </Magnetic>
-        <Magnetic as={motion.a} href={profile.github} target="_blank" rel="noreferrer" strength={10}>
-          <GitBranch size={19} />
-          github.com/Ardjun6
-        </Magnetic>
         <Magnetic as={motion.a} href={profile.linkedin} target="_blank" rel="noreferrer" strength={10}>
           <ContactRound size={19} />
           LinkedIn profile
-        </Magnetic>
-        <Magnetic as={motion.a} href={profile.site} target="_blank" rel="noreferrer" strength={10}>
-          <ArrowUpRight size={19} />
-          ardjun6.nl
         </Magnetic>
         <Magnetic as={motion.a} href={profile.cv} download strength={10}>
           <Download size={19} />
@@ -1061,10 +1172,39 @@ function ModeRibbon({ mode }) {
   );
 }
 
+function getStoredTheme() {
+  if (typeof window === 'undefined') return 'forest';
+  return localStorage.getItem('portfolio-theme') || 'forest';
+}
+
+function resolveTheme(theme) {
+  if (theme !== 'system') return theme;
+  if (typeof window === 'undefined') return 'dark';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 export default function App() {
   const [mode, setMode] = useState('weird');
+  const [theme, setTheme] = useState(getStoredTheme);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 130, damping: 28, mass: 0.25 });
+
+  useEffect(() => {
+    const applyTheme = () => {
+      const resolved = resolveTheme(theme);
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.dataset.themeChoice = theme;
+      document.documentElement.style.colorScheme = themeOptions.find((item) => item.id === resolved)?.scheme || 'dark';
+      localStorage.setItem('portfolio-theme', theme);
+    };
+
+    applyTheme();
+    if (theme !== 'system') return undefined;
+
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
+  }, [theme]);
 
   const goToMode = (id) => {
     setMode(id);
@@ -1078,7 +1218,7 @@ export default function App() {
     <div className={`app mode-${mode}`}>
       <CursorGlow />
       <motion.div className="scroll-progress" style={{ scaleX }} />
-      <Shell mode={mode} setMode={goToMode} />
+      <Shell mode={mode} setMode={goToMode} theme={theme} setTheme={setTheme} />
       <main>
         <LaunchMenu mode={mode} setMode={goToMode} />
         <ModeRibbon mode={mode} />

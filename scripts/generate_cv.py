@@ -33,18 +33,19 @@ profile = {
     "title": "Applied Data Science & Artificial Intelligence Student",
     "summary": (
         "Currently studying Applied Data Science & Artificial Intelligence at Haagse Hogeschool. "
-        "I bring a Software Development background from Grafisch Lyceum Rotterdam, and I like to "
+        "I bring MBO Software Development training from Grafisch Lyceum Rotterdam, and I like to "
         "understand the demands first before turning wishes into practical, useful fixes."
     ),
 }
 
 contact = [
-    ("Phone", "+31 6 14542308"),
     ("Email", "ardjundebitewarie@outlook.com"),
-    ("Location", "The Hague, Netherlands"),
-    ("Website", "ardjun6.nl"),
-    ("GitHub", "github.com/Ardjun6"),
     ("LinkedIn", "linkedin.com/in/ardjun-debi-tewarie-05340b2a9"),
+]
+
+details = [
+    ("Location", "The Hague, Netherlands"),
+    ("Current study", "Applied Data Science & Artificial Intelligence at Haagse Hogeschool"),
 ]
 
 skills = [
@@ -67,7 +68,7 @@ experience = [
         "Buro CITE",
         [
             "Developed modern responsive frontend pages with WordPress, Divi, HTML, CSS, and JavaScript.",
-            "Created clear project plans and kept builds flexible for later optimization.",
+            "Wrote clear project plans and kept builds flexible for later optimization.",
             "Implemented regular backup routines and learned Docker basics for containerized development.",
             "Focused on stable, visually clear interfaces for civil engineering web applications.",
         ],
@@ -86,7 +87,7 @@ experience = [
 
 projects = [
     ("ReplicaMD", "Markdown-first notes product focused on clarity, speed, and connected writing workflows."),
-    ("btm.carcrew.eu", "Car community website with a branded loader, event routes, and community-first presentation."),
+    ("BTM.CarCrew", "Car community website with a branded loader, event routes, and community-first presentation."),
     ("Ardjun6.nl", "Personal portfolio with background, education, skills, projects, and contact routes."),
 ]
 
@@ -167,6 +168,17 @@ def draw_sidebar(pdf, page_no, total_pages):
 
     y -= 4
     set_font(pdf, "Helvetica-Bold", 9, ACCENT_2)
+    pdf.drawString(22, y, "DETAILS")
+    y -= 20
+    for label, value in details:
+        set_font(pdf, "Helvetica-Bold", 8.5, WHITE)
+        pdf.drawString(22, y, label)
+        y -= 12
+        y = draw_wrapped(pdf, value, 22, y, SIDEBAR_W - 42, size=8.1, leading=10.5, color=colors.HexColor("#dbe4e6"))
+        y -= 8
+
+    y -= 4
+    set_font(pdf, "Helvetica-Bold", 9, ACCENT_2)
     pdf.drawString(22, y, "LANGUAGES")
     y -= 20
     for language in languages:
@@ -205,7 +217,7 @@ def page_one(pdf):
     y = draw_wrapped(pdf, profile["summary"], MAIN_X, y, MAIN_W, size=10, leading=14, color=MUTED)
     y -= 14
 
-    y = section_title(pdf, "Data, AI and development stack", MAIN_X, y)
+    y = section_title(pdf, "Code and frameworks stack", MAIN_X, y)
     col_w = (MAIN_W - 18) / 2
     col_y = y
     for idx, (group, values) in enumerate(skills):
