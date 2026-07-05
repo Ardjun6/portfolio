@@ -14,11 +14,11 @@ import {
   BadgeCheck,
   BrainCircuit,
   BriefcaseBusiness,
-  Car,
   ChevronDown,
   Clock,
   Code2,
   ContactRound,
+  Download,
   GitBranch,
   GraduationCap,
   Mail,
@@ -33,13 +33,16 @@ import {
 const profile = {
   name: 'Ardjun Debi-Tewarie',
   location: 'The Hague, Netherlands',
-  role: 'Full Stack Developer + Applied Data Science & AI student',
+  role: 'Applied Data Science & Artificial Intelligence student',
   email: 'ardjundebitewarie@outlook.com',
+  phone: '+31 6 14542308',
   github: 'https://github.com/Ardjun6',
   linkedin: 'https://www.linkedin.com/in/ardjun-debi-tewarie-05340b2a9/',
   site: 'https://ardjun6.nl',
+  cv: '/downloads/Ardjun-Debi-Tewarie-CV.pdf',
+  headshot: '/images/ardjun-headshot.png',
   summary:
-    'First-year Applied Data Science & Artificial Intelligence student building business websites and data-aware web products with Python, React, Next.js, PHP, Docker, and modern frontend tooling.'
+    'I currently study Applied Data Science & Artificial Intelligence at Haagse Hogeschool. My Software Development background still matters: I like to understand the demands first, then translate the wishes into practical, useful fixes.'
 };
 
 const modes = [
@@ -53,22 +56,22 @@ const modes = [
   {
     id: 'normal',
     label: 'Normal',
-    title: 'Clean recruiter scan',
-    detail: 'Straight to skills, projects, links, and contact.',
+    title: 'Clean profile scan',
+    detail: 'Straight to study, skills, projects, links, and contact.',
     icon: BriefcaseBusiness
   },
   {
     id: 'projects',
     label: 'Projects',
-    title: 'Things I created',
-    detail: 'ReplicaMD, BTM.CarCrew, Ardjun6.nl, and GitHub work.',
+    title: 'Selected work',
+    detail: 'ReplicaMD, btm.carcrew.eu, Ardjun6.nl, and GitHub work.',
     icon: Rocket
   },
   {
     id: 'recruiter',
-    label: 'Recruiter',
+    label: 'Profile',
     title: 'Why contact me',
-    detail: 'Stack, education, proof of work, and fast contact routes.',
+    detail: 'Study direction, proof of work, and fast contact routes.',
     icon: BadgeCheck
   }
 ];
@@ -85,13 +88,13 @@ const projects = [
       'A clean writing space for connected plain Markdown notes. Built as a product-style web app with an emphasis on clarity, speed, and creator workflow.'
   },
   {
-    name: 'BTM.CarCrew',
+    name: 'btm.carcrew.eu',
     url: 'https://btmcarcrew.eu',
     code: 'Car community platform',
-    stack: ['React', 'Next.js', 'Community UX', 'Hostinger'],
+    stack: ['Next.js', 'React', 'Tailwind CSS', 'Community UX'],
     logo: 'btm',
     description:
-      'A Dutch car enthusiast community site for events, crew identity, and automotive culture. The public site presents the crew as passion-driven and community-first.'
+      'A car enthusiast community site for events, crew identity, and automotive culture. The live site uses a branded loading experience, video-led homepage, and clear routes into events and community pages.'
   },
   {
     name: 'Ardjun6.nl',
@@ -115,23 +118,23 @@ const projects = [
 ];
 
 const skills = [
-  ['Frontend', 'React', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Tailwind CSS'],
-  ['Backend & CMS', 'PHP', 'MySQL', 'WordPress', 'Docker', 'Ubuntu', 'Hostinger'],
   ['Data & AI', 'Python', 'NumPy', 'Pandas', 'Scikit-learn', 'PyTorch', 'Matplotlib'],
+  ['Analysis', 'Requirements thinking', 'Problem framing', 'Data questions', 'Research mindset'],
+  ['Development', 'React', 'Next.js', 'JavaScript', 'PHP', 'MySQL', 'WordPress', 'Docker'],
   ['Workflow', 'Git', 'GitHub Actions', 'Documentation', 'Communication', 'Project ownership']
 ];
 
 const education = [
-  ['2025-2029', 'BSc Applied Data Science & AI', 'The Hague University of Applied Sciences'],
-  ['2022-2025', 'Media Development', 'Grafisch Lyceum Rotterdam'],
-  ['2025', 'Software Developer', 'Buro CITE, civil engineering web applications']
+  ['Current', 'Applied Data Science & Artificial Intelligence', 'Haagse Hogeschool'],
+  ['2022-2025', 'Software Development - MBO', 'Grafisch Lyceum Rotterdam'],
+  ['2024', 'ICT intern', 'Buro CITE and Korenhof en Partners']
 ];
 
 const quickFacts = [
-  { icon: MapPin, label: 'The Hague, NL', detail: 'Open to remote & hybrid' },
-  { icon: GraduationCap, label: '1st-year BSc AI & Data Science', detail: 'Graduating 2029' },
-  { icon: BriefcaseBusiness, label: 'Open to work', detail: 'Freelance, internships, junior roles' },
-  { icon: Clock, label: 'Replies within 24h', detail: 'Usually much faster' }
+  { icon: MapPin, label: 'The Hague, NL', detail: 'Open to remote and hybrid' },
+  { icon: GraduationCap, label: 'Haagse Hogeschool', detail: 'Applied Data Science & AI' },
+  { icon: BriefcaseBusiness, label: 'Requirements first', detail: 'Demands before wishes' },
+  { icon: Clock, label: 'Software background', detail: 'Grafisch Lyceum Rotterdam' }
 ];
 
 const modeSections = {
@@ -338,9 +341,8 @@ function GlitchName({ text }) {
 function LogoMark({ type }) {
   if (type === 'btm') {
     return (
-      <div className="logo logo-btm" aria-label="Custom BTM.CarCrew inspired logo">
-        <Car size={26} />
-        <span>BTM</span>
+      <div className="logo logo-btm" aria-label="BTM.CarCrew loading screen logo">
+        <img src="/logos/btm-loader-logo.png" alt="BTM.CarCrew logo" loading="lazy" />
       </div>
     );
   }
@@ -513,10 +515,17 @@ function LaunchMenu({ mode, setMode }) {
   return (
     <section className="launch" id="home" aria-label="Portfolio selection menu">
       <div className="launch-copy">
+        <div className="launch-profile">
+          <img src={profile.headshot} alt="Ardjun Debi-Tewarie" />
+          <span>
+            <strong>{profile.name}</strong>
+            <small>{profile.role}</small>
+          </span>
+        </div>
         <p className="eyebrow">Selection menu</p>
         <ParticleHeadline />
         <p>
-          Pick a path into my work. Every route is interactive, but each one is tuned for a different kind of visitor.
+          Stay weird is still here because that is part of how I think. Pick a route into my study, work, and the way I turn demands into useful fixes.
         </p>
       </div>
       <div className="selection-grid">
@@ -552,7 +561,7 @@ function ParticleHeadline() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const colors = ['#f6f4ec', '#d7ff3f', '#5fe3d4', '#ff6f59'];
+    const colors = ['#ebe7df', '#2f9e57', '#7c8cff', '#ea7317'];
     const config = {
       particleSize: 2.8,
       particleGap: 4,
@@ -727,8 +736,9 @@ function Hero({ mode }) {
         </motion.div>
       )}
       <motion.div className="hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
+        <img className="hero-inline-photo" src={profile.headshot} alt="" aria-hidden="true" />
         <p className="eyebrow">{profile.location}</p>
-        <GlitchName text={profile.name} />
+        <h1 className="hero-name">{profile.name}</h1>
         <p className="role">{profile.role}</p>
         <p>{profile.summary}</p>
         <div className="quick-facts" aria-label="Quick facts">
@@ -749,6 +759,16 @@ function Hero({ mode }) {
           <Magnetic as={motion.a} href={`mailto:${profile.email}`} className="primary-action" strength={12}>
             <Mail size={18} />
             Contact me
+          </Magnetic>
+          <Magnetic
+            as={motion.a}
+            href={profile.cv}
+            download
+            className="secondary-action"
+            strength={12}
+          >
+            <Download size={18} />
+            Download CV
           </Magnetic>
           <Magnetic
             as={motion.a}
@@ -780,16 +800,16 @@ function Hero({ mode }) {
 }
 
 const statusStats = [
+  { value: 'ADS+AI', label: 'Current study' },
   { value: '24+', label: 'Public repos' },
-  { value: '4', label: 'Shipped products' },
-  { value: '5', label: 'Core languages' }
+  { value: '4', label: 'Live projects' }
 ];
 
 const statusTaglines = [
-  'React, Next.js, Python, PHP, Docker',
-  'Training models with PyTorch & scikit-learn',
-  'Shipping fast, useful software',
-  'Open for freelance, internships, and collabs'
+  'Currently studying at Haagse Hogeschool',
+  'I understand demands first, then shape the wishes',
+  'Python, data tooling, React, PHP, Docker',
+  'Software Development background from Grafisch Lyceum Rotterdam'
 ];
 
 function StatusPanel() {
@@ -812,10 +832,8 @@ function StatusPanel() {
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, scale: 1 }}
     >
-      <div className="orbital" aria-hidden="true">
-        <span />
-        <span />
-        <span />
+      <div className="portrait-card">
+        <img src={profile.headshot} alt="Ardjun Debi-Tewarie" />
       </div>
       <div className="signal-status">
         <span className="live-dot" aria-hidden="true" />
@@ -824,7 +842,7 @@ function StatusPanel() {
       <div className="signal-stats">
         {statusStats.map((stat) => (
           <div key={stat.label}>
-            <AnimatedNumber value={stat.value} />
+            <strong>{stat.value}</strong>
             <small>{stat.label}</small>
           </div>
         ))}
@@ -852,8 +870,7 @@ function Projects() {
   return (
     <section className="section" id="projects">
       <div className="section-heading">
-        <p className="eyebrow">Created things</p>
-        <h2>Live work and code trails</h2>
+        <h2>Selected work</h2>
       </div>
       <div className="project-stage">
         <div className="project-list">
@@ -950,8 +967,7 @@ function SkillMatrix() {
   return (
     <section className="section compact" id="skills">
       <div className="section-heading">
-        <p className="eyebrow">Code and framework stack</p>
-        <h2>What recruiters can scan fast</h2>
+        <h2>Data, AI and development stack</h2>
       </div>
       <div className="skill-grid">
         {skills.map(([group, ...items]) => (
@@ -982,7 +998,6 @@ function Timeline() {
   return (
     <section className="section timeline-section">
       <div className="section-heading">
-        <p className="eyebrow">Background</p>
         <h2>Education and experience</h2>
       </div>
       <div className="timeline">
@@ -1004,10 +1019,9 @@ function RecruiterPanel() {
       viewport={{ once: true, amount: 0.2 }}
     >
       <div>
-        <p className="eyebrow">Recruiter contact card</p>
-        <h2>Bring me in for web apps, AI/data projects, and fast product builds.</h2>
+        <h2>Bring me in for data questions, AI projects, and practical product thinking.</h2>
         <p>
-          I combine a media development background with current Applied Data Science & AI study. My public portfolio and GitHub show React, Next.js, Python, PHP, Docker, Tailwind, WordPress, and data science tooling.
+          I currently study Applied Data Science & Artificial Intelligence at Haagse Hogeschool. My Software Development background gives me a practical base, but my current focus is asking the right questions, understanding the demands, and then turning wishes into clear, useful solutions.
         </p>
       </div>
       <div className="contact-grid">
@@ -1026,6 +1040,10 @@ function RecruiterPanel() {
         <Magnetic as={motion.a} href={profile.site} target="_blank" rel="noreferrer" strength={10}>
           <ArrowUpRight size={19} />
           ardjun6.nl
+        </Magnetic>
+        <Magnetic as={motion.a} href={profile.cv} download strength={10}>
+          <Download size={19} />
+          Download CV
         </Magnetic>
       </div>
     </motion.section>
